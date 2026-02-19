@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🍳 Cozy Diner</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;500;600;700&display=swap');
+
+:root {
+  --cream: #FFF8EE;
+  --warm: #F4A261;
+  --gold: #E9C46A;
+  --teal: #2A9D8F;
+  --teal-dark: #1B7A6E;
+  --red: #E76F51;
+  --brown: #5C3D2E;
+  --brown-light: #8B6355;
+  --kitchen-bg: #2F1B0E;
+  --green: #52B788;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+body {
+  font-family: 'Quicksand', sans-serif;
+  background: var(--cream);
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+/* ─── HEADER ─── */
+#header {
+  background: var(--brown);
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.35);
+  flex-shrink: 0;
+  z-index: 20;
+  gap: 8px;
+}
+.title {
+  font-family: 'Pacifico', cursive;
+  color: var(--gold);
+  font-size: clamp(1rem, 4vw, 1.5rem);
+  text-shadow: 2px 2px 0 rgba(0,0,0,0.25);
+  white-space: nowrap;
+}
+.hud {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+.hud-pill {
+  background: rgba(255,255,255,0.1);
+  border: 2px solid rgba(255,255,255,0.2);
+  border-radius: 20px;
+  padding: 4px 10px;
+  color: var(--cream);
+  font-weight: 700;
+  font-size: clamp(0.7rem, 2.5vw, 0.9rem);
+  display: flex; align-items: center; gap: 4px;
+  white-space: nowrap;
+}
+.hud-pill span { color: var(--gold); }
+
+/* header buttons */
+.hdr-btn {
+  background: rgba(255,255,255,0.12);
+  border: 2px solid rgba(255,255,255,0.25);
+  border-radius: 10px;
+  padding: 6px 10px;
+  color: var(--cream);
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: background 0.15s;
+  flex-shrink: 0;
+  line-height: 1;
+}
+.hdr-btn:hover, .hdr-btn:active { background: rgba(255,255,255,0.25); }
+.hdr-btn.muted { opacity: 0.45; }
+
+/* ─── MAIN ─── */
+#main {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ─── KITCHEN PANEL ─── */
+#kitchen {
+  width: clamp(150px, 28vw, 220px);
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #3a2010 0%, var(--kitchen-bg) 100%);
+  border-right: 4px solid #7a5444;
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  gap: 6px;
+  overflow-y: auto;
+  z-index: 10;
+  -webkit-overflow-scrolling: touch;
+}
+#kitchen::-webkit-scrollbar { width: 3px; }
+#kitchen::-webkit-scrollbar-thumb { background: var(--brown-light); border-radius: 2px; }
+
+.kitchen-title {
+  font-family: 'Pacifico', cursive;
+  color: var(--warm);
+  font-size: clamp(0.75rem, 2.5vw, 1rem);
+  text-align: center;
+  padding-bottom: 6px;
+  border-bottom: 2px solid rgba(244,162,97,0.3);
+  flex-shrink: 0;
+}
+.section-label {
+  font-size: 0.58rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: #6B5B4B;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* Ingredient grid */
+.ing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.ing-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  background: rgba(255,255,255,0.06);
+  border: 2px solid rgba(255,255,255,0.1);
+  border-radius: 10px;
+  padding: 6px 3px 4px;
+  cursor: pointer;
+  transition: all 0.15s;
+  color: var(--cream);
+  font-size: 0.62rem;
+  font-weight: 600;
+  font-family: 'Quicksand', sans-serif;
+  touch-action: manipulation;
+}
+.ing-btn:hover, .ing-btn:active { background:rgba(244,162,97,0.25); border-color:var(--warm); }
+.ing-btn.selected { background:rgba(42,157,143,0.3); border-color:var(--teal); box-shadow:0 0 8px rgba(42,157,143,0.4); }
+.ing-btn .big { font-size: 1.4rem; line-height: 1; }
+
+/* Station buttons */
+.station-btn {
+  display: flex; align-items: center; gap: 7px;
+  background: rgba(255,255,255,0.06);
+  border: 2px solid rgba(255,255,255,0.1);
+  border-radius: 10px;
+  padding: 7px 8px;
+  cursor: pointer;
+  transition: all 0.15s;
+  color: var(--cream);
+  font-family: 'Quicksand', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  position: relative;
+  overflow: hidden;
+  touch-action: manipulation;
+  -webkit-appearance: none;
+  width: 100%;
+  text-align: left;
+}
+.station-btn:hover, .station-btn:active { border-color: var(--warm); background: rgba(244,162,97,0.15); }
+.station-btn.cooking { border-color: var(--gold); background: rgba(233,196,106,0.08); }
+.station-btn.ready   { border-color: var(--green); box-shadow:0 0 10px rgba(82,183,136,0.4); background:rgba(82,183,136,0.1); }
+.st-icon { font-size: 1.4rem; }
+.st-name { font-size: 0.6rem; color: #6B5B4B; }
+.st-item { font-size: 0.78rem; margin-top:1px; }
+.cook-bar { position:absolute; bottom:0; left:0; right:0; height:4px; background:rgba(0,0,0,0.3); }
+.cook-bar-fill { height:100%; border-radius:0 2px 2px 0; background:var(--gold); }
+
+/* Tray */
+.tray-area {
+  background: rgba(0,0,0,0.2);
+  border: 2px dashed rgba(255,255,255,0.15);
+  border-radius: 12px;
+  padding: 7px;
+}
+.tray-items { display:flex; flex-wrap:wrap; gap:3px; min-height:40px; }
+.tray-item {
+  width:34px; height:34px;
+  background:rgba(255,255,255,0.1);
+  border:2px solid rgba(255,255,255,0.2);
+  border-radius:8px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.1rem; cursor:pointer;
+  transition:all 0.15s;
+  animation: popIn 0.25s cubic-bezier(0.34,1.56,0.64,1);
+  touch-action: manipulation;
+}
+.tray-item:active { background:rgba(231,111,81,0.3); border-color:var(--red); }
+@keyframes popIn { from{transform:scale(0) rotate(-10deg);}to{transform:scale(1);} }
+.clear-tray-btn {
+  width:100%; margin-top:4px;
+  background:rgba(231,111,81,0.15); border:2px solid rgba(231,111,81,0.35);
+  border-radius:8px; padding:5px;
+  color:var(--red); font-family:'Quicksand',sans-serif; font-weight:700; font-size:0.72rem;
+  cursor:pointer; touch-action:manipulation;
+}
+.clear-tray-btn:active { background:rgba(231,111,81,0.35); }
+
+.hint-text { font-size:0.62rem; color:#6B5B4B; text-align:center; line-height:1.5; }
+
+/* ─── FLOOR ─── */
+#floor {
+  flex:1;
+  position:relative;
+  overflow:hidden;
+  background:
+    repeating-linear-gradient(0deg,transparent,transparent 59px,rgba(160,120,80,0.18) 59px,rgba(160,120,80,0.18) 60px),
+    repeating-linear-gradient(90deg,transparent,transparent 59px,rgba(160,120,80,0.18) 59px,rgba(160,120,80,0.18) 60px),
+    linear-gradient(160deg, #D4B896 0%, #C8A882 60%, #BF9E76 100%);
+}
+#floor::before {
+  content:'';
+  position:absolute; top:0; left:0; right:0; height:10px;
+  background: repeating-linear-gradient(90deg,var(--warm) 0,var(--warm) 22px,var(--gold) 22px,var(--gold) 44px);
+  opacity:0.5; z-index:1;
+}
+
+/* ─── MENU PANEL (floor overlay) ─── */
+#menuPanel {
+  position:absolute; bottom:8px; right:8px;
+  width: clamp(130px, 22vw, 175px);
+  background:rgba(47,27,14,0.93);
+  border:2px solid var(--brown-light);
+  border-radius:14px;
+  padding:8px;
+  z-index:15;
+  max-height: 55%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.menu-title { font-family:'Pacifico',cursive; font-size:0.8rem; color:var(--warm); text-align:center; margin-bottom:5px; }
+.menu-item {
+  display:flex; align-items:center; gap:7px;
+  padding:4px 5px; border-radius:7px;
+  font-size:0.7rem; color:var(--cream); font-weight:600; margin-bottom:2px;
+}
+.menu-item .mi-icon { font-size:1.1rem; flex-shrink:0; }
+.menu-item .mi-needs { color:#8B7B6B; font-size:0.6rem; }
+
+/* ─── TABLES ─── */
+.table-group {
+  position:absolute;
+  display:flex; flex-direction:column; align-items:center;
+  cursor:pointer;
+  z-index:5;
+  touch-action: manipulation;
+}
+.table-group:active .table-top { box-shadow:0 6px 18px rgba(0,0,0,0.35), 0 0 0 3px var(--teal); }
+
+.table-top {
+  width: clamp(90px, 14vw, 120px);
+  height: clamp(60px, 10vw, 76px);
+  background:linear-gradient(145deg,#8B6355,#6B4C3B);
+  border-radius:14px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.3), 0 5px 0 #4a3226;
+  display:flex; align-items:center; justify-content:center; flex-direction:column; gap:2px;
+  position:relative;
+  transition:box-shadow 0.2s, border-color 0.2s;
+  border:3px solid #7a5444;
+}
+.table-top.waiting { border-color:var(--gold); }
+.table-top.happy   { border-color:var(--green); animation:happyPulse 0.8s ease 3; }
+@keyframes happyPulse {
+  0%,100%{box-shadow:0 4px 12px rgba(0,0,0,0.3),0 5px 0 #4a3226;}
+  50%{box-shadow:0 4px 12px rgba(0,0,0,0.3),0 0 0 6px rgba(82,183,136,0.5),0 5px 0 #4a3226;}
+}
+
+.speech-bubble {
+  position:absolute; top:-44px; left:50%; transform:translateX(-50%);
+  background:white; border:3px solid var(--gold);
+  border-radius:12px; padding:3px 9px;
+  font-size:0.72rem; font-weight:700; color:var(--brown);
+  white-space:nowrap; box-shadow:0 3px 10px rgba(0,0,0,0.2);
+  pointer-events:none; z-index:20;
+}
+.speech-bubble::after {
+  content:''; position:absolute; bottom:-10px; left:50%; transform:translateX(-50%);
+  border:5px solid transparent; border-top-color:white;
+}
+.speech-bubble.green { border-color:var(--green); }
+
+.table-dish  { font-size: clamp(1.2rem, 3vw, 1.6rem); line-height:1; }
+.table-status{ font-size:0.54rem; font-weight:700; color:rgba(255,255,255,0.6); letter-spacing:1px; text-transform:uppercase; }
+
+.chairs { display:flex; gap:14px; margin-top:5px; }
+.chair {
+  width:28px; height:18px;
+  background:linear-gradient(145deg,#7a5444,#6B4C3B);
+  border-radius:5px 5px 3px 3px;
+  box-shadow:0 3px 0 #4a3226;
+  border:2px solid #8B6355;
+  display:flex; align-items:center; justify-content:center;
+  font-size:0.85rem;
+}
+
+/* ─── FLOAT MSG ─── */
+.float-msg {
+  position:fixed;
+  font-family:'Pacifico',cursive;
+  font-size:1.1rem;
+  pointer-events:none;
+  z-index:500;
+  animation:floatUp 1.2s ease forwards;
+  white-space:nowrap;
+  text-shadow:0 1px 4px rgba(0,0,0,0.3);
+}
+@keyframes floatUp {
+  0%  { transform:translateY(0) scale(1); opacity:1; }
+  100%{ transform:translateY(-70px) scale(0.85); opacity:0; }
+}
+
+/* ─── TOAST ─── */
+#_toast {
+  position:fixed; bottom:16px; left:50%; transform:translateX(-50%);
+  background:rgba(47,27,14,0.95); color:var(--cream);
+  padding:9px 20px; border-radius:20px;
+  font-weight:700; z-index:400; font-size:0.82rem;
+  border:2px solid var(--teal);
+  transition:opacity 0.4s;
+  pointer-events:none; opacity:0;
+  max-width:90vw; text-align:center;
+}
+
+/* ─── MODAL base ─── */
+.modal-bg {
+  position:fixed; inset:0;
+  background:rgba(0,0,0,0.75);
+  z-index:300;
+  display:flex; align-items:center; justify-content:center;
+  backdrop-filter:blur(5px);
+  padding:16px;
+}
+.modal-card {
+  background:linear-gradient(145deg,#FFF8EE,#FFF0D5);
+  border:4px solid var(--gold);
+  border-radius:24px;
+  padding:clamp(20px,4vw,36px) clamp(20px,5vw,44px);
+  text-align:center;
+  max-width:480px;
+  width:100%;
+  box-shadow:0 20px 60px rgba(0,0,0,0.4);
+  max-height:90dvh;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+}
+.modal-card h1 { font-family:'Pacifico',cursive; font-size:clamp(1.4rem,5vw,2rem); color:var(--brown); margin-bottom:6px; }
+.modal-card p  { color:var(--brown-light); font-size:0.9rem; margin-bottom:12px; line-height:1.6; }
+
+.how-to {
+  background:rgba(244,162,97,0.15); border:2px solid rgba(244,162,97,0.4);
+  border-radius:14px; padding:12px 16px;
+  text-align:left; font-size:0.85rem; color:var(--brown); margin-bottom:16px; line-height:2;
+}
+.how-to b { color:var(--teal-dark); }
+
+/* step-by-step for how to play modal */
+.step {
+  display:flex; align-items:flex-start; gap:10px;
+  background:rgba(255,255,255,0.6); border-radius:12px; padding:10px 12px;
+  margin-bottom:8px; text-align:left;
+}
+.step-num {
+  background:var(--teal); color:white; border-radius:50%;
+  width:24px; height:24px; display:flex; align-items:center; justify-content:center;
+  font-weight:700; font-size:0.8rem; flex-shrink:0; margin-top:1px;
+}
+.step-txt { font-size:0.82rem; color:var(--brown); line-height:1.5; }
+.step-txt b { color:var(--teal-dark); }
+
+.start-btn, .close-btn {
+  font-family:'Pacifico',cursive; font-size:1.1rem;
+  color:white; border:none; border-radius:50px; padding:13px 36px;
+  cursor:pointer; letter-spacing:1px;
+  position:relative; top:0; transition:all 0.15s;
+  touch-action:manipulation;
+}
+.start-btn {
+  background:linear-gradient(135deg,var(--teal),var(--teal-dark));
+  box-shadow:0 5px 0 var(--teal-dark), 0 8px 20px rgba(42,157,143,0.35);
+}
+.start-btn:active { top:5px; box-shadow:none; }
+.close-btn {
+  background:linear-gradient(135deg,var(--warm),#d4783a);
+  box-shadow:0 4px 0 #c06530;
+  font-size:0.95rem; padding:10px 28px;
+}
+.close-btn:active { top:4px; box-shadow:none; }
+
+/* ─── MOBILE: stack kitchen on bottom ─── */
+@media (max-width: 600px) {
+  #main { flex-direction: column-reverse; }
+
+  #kitchen {
+    width: 100%;
+    height: 42dvh;
+    flex-shrink: 0;
+    border-right: none;
+    border-top: 4px solid #7a5444;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    padding: 6px 8px;
+    gap: 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  /* On mobile, kitchen sections become columns */
+  .kitchen-col {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex-shrink: 0;
+    min-width: 130px;
+  }
+
+  .ing-grid { grid-template-columns: 1fr 1fr; gap: 4px; }
+  .ing-btn .big { font-size: 1.2rem; }
+
+  #floor { flex: 1; min-height: 0; }
+
+  #menuPanel {
+    bottom: auto; top: 8px; right: 8px;
+    max-height: 45%;
+  }
+
+  .hud-pill:nth-child(3) { display: none; } /* hide score on very small screens */
+  .title { font-size: 1rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══ -->
+<div id="header">
+  <div class="title">🍳 Cozy Diner</div>
+  <div class="hud">
+    <div class="hud-pill">🍽️ <span id="servedCount">0</span></div>
+    <div class="hud-pill">💰 <span id="tipsCount">$0</span></div>
+    <div class="hud-pill">⭐ <span id="scoreCount">0</span></div>
+  </div>
+  <div style="display:flex;gap:6px;flex-shrink:0;">
+    <button class="hdr-btn" id="muteBtn" onclick="toggleMute()" title="Toggle Music">🎵</button>
+    <button class="hdr-btn" onclick="showHowTo()" title="How to Play">❓</button>
+  </div>
+</div>
+
+<!-- ═══ MAIN ═══ -->
+<div id="main">
+
+  <!-- KITCHEN -->
+  <div id="kitchen">
+    <!-- On desktop: single column. On mobile: JS wraps into .kitchen-col divs -->
+    <div class="kitchen-col" id="kcol-ing">
+      <div class="kitchen-title">👨‍🍳 Kitchen</div>
+      <div class="section-label">Ingredients</div>
+      <div class="ing-grid" id="ingGrid"></div>
+    </div>
+    <div class="kitchen-col" id="kcol-stations">
+      <div class="section-label">Stations</div>
+      <div id="stationList"></div>
+    </div>
+    <div class="kitchen-col" id="kcol-tray">
+      <div class="section-label">Your Tray 🫙</div>
+      <div class="tray-area">
+        <div class="tray-items" id="trayItems"></div>
+        <button class="clear-tray-btn" onclick="clearTray()">🗑️ Clear Tray</button>
+      </div>
+      <div class="hint-text" id="kitchenHint">
+        Select ingredient → tap station → collect → tap table!
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOOR -->
+  <div id="floor">
+    <div id="menuPanel">
+      <div class="menu-title">📖 Menu</div>
+      <div id="menuList"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══ TOAST ═══ -->
+<div id="_toast"></div>
+
+<!-- ═══ WELCOME OVERLAY ═══ -->
+<div class="modal-bg" id="welcomeOverlay">
+  <div class="modal-card">
+    <div style="font-size:2.5rem;margin-bottom:8px;">🍔🍝🌮</div>
+    <h1>Cozy Diner</h1>
+    <p>A relaxing restaurant game — no timers, no rushing. Cook and serve at your own pace!</p>
+    <div class="how-to">
+      🥩 <b>Pick an ingredient</b> from the kitchen<br>
+      🍳 <b>Tap a station</b> to start cooking<br>
+      ✅ <b>Tap station again</b> when it glows green to collect<br>
+      🚶 <b>Tap the customer's table</b> to deliver the meal<br>
+      💬 <b>Speech bubbles</b> show what each customer wants
+    </div>
+    <button class="start-btn" id="startBtn">Open the Diner! 🍳</button>
+  </div>
+</div>
+
+<!-- ═══ HOW TO PLAY MODAL ═══ -->
+<div class="modal-bg" id="howToOverlay" style="display:none;">
+  <div class="modal-card">
+    <div style="font-size:2rem;margin-bottom:8px;">📖 How to Play</div>
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-txt">Look at a <b>customer's table</b> — the speech bubble shows what they ordered. Check the 📖 Menu panel to see what ingredients you need.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-txt"><b>Tap an ingredient</b> in the kitchen panel to select it (it'll glow teal).</div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-txt"><b>Tap the correct cooking station</b> — each ingredient has its own station. The bar will fill as it cooks.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-txt">When the station <b>glows green</b>, tap it again to <b>collect the food</b> onto your tray. Repeat for all ingredients in the order.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-txt"><b>Tap the customer's table</b> to deliver. If your tray matches their order exactly, they'll love it! 🎉 You earn tips based on how the meal is.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">6</div>
+      <div class="step-txt">After eating, the customer leaves and a <b>new one arrives</b>. Tap the table to clear it and get ready!</div>
+    </div>
+    <br>
+    <button class="close-btn" onclick="closeHowTo()">Got it! Let's cook 🍳</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════
+
+const INGREDIENTS = [
+  { emoji:'🥩', name:'Beef Patty',  station:'grill',  cookTime:4000, result:'🍖' },
+  { emoji:'🐔', name:'Chicken',     station:'grill',  cookTime:5000, result:'🍗' },
+  { emoji:'🥔', name:'Potato',      station:'fryer',  cookTime:3500, result:'🍟' },
+  { emoji:'🧅', name:'Onion',       station:'fryer',  cookTime:3000, result:'🧅' },
+  { emoji:'🍝', name:'Pasta',       station:'pot',    cookTime:5000, result:'🍝' },
+  { emoji:'🍲', name:'Soup',        station:'pot',    cookTime:4000, result:'🍲' },
+  { emoji:'🥬', name:'Lettuce',     station:'board',  cookTime:1200, result:'🥗' },
+  { emoji:'🍅', name:'Tomato',      station:'board',  cookTime:900,  result:'🍅' },
+  { emoji:'🧀', name:'Cheese',      station:'board',  cookTime:700,  result:'🧀' },
+  { emoji:'🫓', name:'Bun',         station:'oven',   cookTime:2500, result:'🍞' },
+  { emoji:'🌮', name:'Tortilla',    station:'oven',   cookTime:2000, result:'🌮' },
+];
+
+const STATIONS = [
+  { id:'grill', name:'Grill',       icon:'🔥' },
+  { id:'fryer', name:'Deep Fryer',  icon:'🍟' },
+  { id:'pot',   name:'Soup Pot',    icon:'🫕' },
+  { id:'board', name:'Chop Board',  icon:'🔪' },
+  { id:'oven',  name:'Oven',        icon:'🫙' },
+];
+
+const RECIPES = [
+  { name:'Burger',       emoji:'🍔', needs:['🍖','🍞','🥗','🍅','🧀'], tip:30 },
+  { name:'Chicken Wrap', emoji:'🌯', needs:['🍗','🌮','🥗','🍅'],      tip:25 },
+  { name:'Pasta Bowl',   emoji:'🍝', needs:['🍝','🍅'],                 tip:20 },
+  { name:'Soup & Bread', emoji:'🍲', needs:['🍲','🍞'],                 tip:18 },
+  { name:'Chicken Meal', emoji:'🍱', needs:['🍗','🍟','🥗'],            tip:26 },
+  { name:'Garden Salad', emoji:'🥗', needs:['🥗','🍅','🧀'],            tip:15 },
+  { name:'Onion Rings',  emoji:'🧅', needs:['🧅','🍅'],                 tip:14 },
+  { name:'Platter',      emoji:'🍗', needs:['🍗','🧅','🥗'],            tip:24 },
+];
+
+const CUSTOMERS = ['👦','👧','👨','👩','🧔','👴','👵','🧑','👱','🧓','🕵️','👮','🤵'];
+
+const TABLE_DEFS = [
+  [0.14,0.22],[0.42,0.18],[0.70,0.22],
+  [0.14,0.65],[0.42,0.62],[0.70,0.65],
+];
+
+// ══════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════
+const G = {
+  running:false, selectedIng:null, tray:[],
+  score:0, tips:0, served:0,
+  stations:{}, tables:[], spawnTimers:[],
+  muted:false, audioCtx:null,
+  musicNodes:[], musicInterval:null,
+};
+
+// ══════════════════════════════════════════
+//  MOBILE LAYOUT
+// ══════════════════════════════════════════
+function applyMobileLayout() {
+  const isMobile = window.innerWidth <= 600;
+  // Kitchen cols: on desktop they stack vertically (already in column flex),
+  // on mobile the kitchen is row-flex so cols sit side by side naturally
+  // Just ensure cols exist (they do in HTML), the CSS handles the rest.
+}
+window.addEventListener('resize', applyMobileLayout);
+
+// ══════════════════════════════════════════
+//  MUSIC (Web Audio API — procedural chiptune)
+// ══════════════════════════════════════════
+
+// A cheerful looping melody — C major pentatonic
+const MELODY = [
+  261.63,329.63,392,523.25,392,329.63,261.63,196,
+  261.63,329.63,392,523.25,587.33,523.25,392,261.63,
+  392,523.25,659.25,523.25,392,329.63,261.63,329.63,
+];
+const BASS = [130.81,130.81,196,196,130.81,130.81,174.61,174.61];
+
+let melIdx = 0, bassIdx = 0;
+let _melTimer = null, _bassTimer = null;
+
+function initAudio() {
+  if (G.audioCtx) return;
+  G.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+}
+
+function playNote(freq, type, duration, gain, delay=0) {
+  if (G.muted || !G.audioCtx) return;
+  const ctx = G.audioCtx;
+  const osc = ctx.createOscillator();
+  const gainNode = ctx.createGain();
+  const masterGain = ctx.createGain();
+
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+  gainNode.gain.setValueAtTime(0, ctx.currentTime + delay);
+  gainNode.gain.linearRampToValueAtTime(gain, ctx.currentTime + delay + 0.01);
+  gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration * 0.9);
+  masterGain.gain.value = 0.18;
+
+  osc.connect(gainNode);
+  gainNode.connect(masterGain);
+  masterGain.connect(ctx.destination);
+
+  osc.start(ctx.currentTime + delay);
+  osc.stop(ctx.currentTime + delay + duration);
+}
+
+function playMelodyNote() {
+  if (G.muted || !G.audioCtx) return;
+  const freq = MELODY[melIdx % MELODY.length];
+  playNote(freq, 'square', 0.18, 0.4);
+  melIdx++;
+  _melTimer = setTimeout(playMelodyNote, 180);
+}
+
+function playBassNote() {
+  if (G.muted || !G.audioCtx) return;
+  const freq = BASS[bassIdx % BASS.length];
+  playNote(freq, 'triangle', 0.35, 0.3);
+  bassIdx++;
+  _bassTimer = setTimeout(playBassNote, 360);
+}
+
+function startMusic() {
+  if (!G.audioCtx) return;
+  stopMusic();
+  if (!G.muted) {
+    playMelodyNote();
+    setTimeout(playBassNote, 100);
+  }
+}
+
+function stopMusic() {
+  clearTimeout(_melTimer);
+  clearTimeout(_bassTimer);
+}
+
+function toggleMute() {
+  G.muted = !G.muted;
+  const btn = document.getElementById('muteBtn');
+  btn.textContent = G.muted ? '🔇' : '🎵';
+  btn.classList.toggle('muted', G.muted);
+  if (G.muted) {
+    stopMusic();
+  } else {
+    if (G.audioCtx && G.running) startMusic();
+  }
+}
+
+// Sound effects
+function sfxPop()     { playNote(660, 'square',   0.06, 0.5); }
+function sfxCook()    { playNote(440, 'triangle', 0.1,  0.3); }
+function sfxReady()   { [523,659,784].forEach((f,i) => playNote(f,'square',0.1,0.4,i*0.07)); }
+function sfxServe()   { [523,659,784,1047].forEach((f,i) => playNote(f,'square',0.12,0.5,i*0.06)); }
+function sfxWrong()   { [220,196].forEach((f,i) => playNote(f,'sawtooth',0.1,0.4,i*0.1)); }
+
+// ══════════════════════════════════════════
+//  BUILD KITCHEN UI
+// ══════════════════════════════════════════
+function buildKitchen() {
+  document.getElementById('ingGrid').innerHTML = INGREDIENTS.map(ing =>
+    `<button class="ing-btn" data-emoji="${ing.emoji}" onclick="selectIng('${ing.emoji}')">
+      <span class="big">${ing.emoji}</span>${ing.name}
+    </button>`
+  ).join('');
+
+  document.getElementById('stationList').innerHTML = STATIONS.map(st =>
+    `<button class="station-btn" id="st_${st.id}" onclick="useStation('${st.id}')">
+      <span class="st-icon">${st.icon}</span>
+      <div style="flex:1">
+        <div class="st-name">${st.name}</div>
+        <div class="st-item" id="sti_${st.id}">— empty —</div>
+      </div>
+      <div class="cook-bar"><div class="cook-bar-fill" id="stb_${st.id}" style="width:0%"></div></div>
+    </button>`
+  ).join('');
+
+  STATIONS.forEach(st => {
+    G.stations[st.id] = { item:null, cooking:false, startTime:0, cookTime:0, result:null, timerId:null };
+  });
+
+  document.getElementById('menuList').innerHTML = RECIPES.map(r =>
+    `<div class="menu-item">
+      <span class="mi-icon">${r.emoji}</span>
+      <div><div>${r.name}</div><div class="mi-needs">${r.needs.join(' ')}</div></div>
+    </div>`
+  ).join('');
+}
+
+// ══════════════════════════════════════════
+//  TABLES
+// ══════════════════════════════════════════
+function buildTables() {
+  const floor = document.getElementById('floor');
+  floor.querySelectorAll('.table-group').forEach(e => e.remove());
+  G.tables = [];
+  G.spawnTimers.forEach(t => { clearTimeout(t); clearInterval(t); });
+  G.spawnTimers = [];
+
+  TABLE_DEFS.forEach(([lx, ly], i) => {
+    const t = { id:i, state:'empty', recipe:null, customer:null };
+
+    const wrap = document.createElement('div');
+    wrap.className = 'table-group';
+    wrap.id = `tg_${i}`;
+    wrap.style.cssText = `left:${lx*100}%;top:${ly*100}%;transform:translate(-50%,-50%);`;
+
+    // Touch + click support
+    wrap.addEventListener('click', () => clickTable(i));
+
+    wrap.innerHTML = `
+      <div class="table-top" id="tt_${i}">
+        <div class="table-dish" id="td_${i}"></div>
+        <div class="table-status" id="ts_${i}">Empty</div>
+      </div>
+      <div class="chairs">
+        <div class="chair" id="ca_${i}"></div>
+        <div class="chair" id="cb_${i}"></div>
+      </div>`;
+
+    floor.appendChild(wrap);
+    G.tables.push(t);
+  });
+
+  // Stagger initial customers
+  [0,2,4].forEach((id, idx) => {
+    const tid = setTimeout(() => seatCustomer(id), idx * 700 + 400);
+    G.spawnTimers.push(tid);
+  });
+
+  // Periodic new customers
+  const si = setInterval(() => {
+    if (!G.running) return;
+    const empty = G.tables.filter(t => t.state === 'empty');
+    if (empty.length) seatCustomer(empty[Math.floor(Math.random()*empty.length)].id);
+  }, 14000);
+  G.spawnTimers.push(si);
+}
+
+function seatCustomer(id) {
+  const t = G.tables[id];
+  if (!t || t.state !== 'empty') return;
+
+  const recipe     = RECIPES[Math.floor(Math.random()*RECIPES.length)];
+  const custEmoji  = CUSTOMERS[Math.floor(Math.random()*CUSTOMERS.length)];
+
+  t.state = 'waiting'; t.recipe = recipe; t.customer = custEmoji;
+
+  const top = document.getElementById(`tt_${id}`);
+  top.className = 'table-top waiting';
+  top.querySelectorAll('.speech-bubble').forEach(b => b.remove());
+
+  const bubble = document.createElement('div');
+  bubble.className = 'speech-bubble';
+  bubble.innerHTML = `${recipe.emoji} ${recipe.name}`;
+  top.appendChild(bubble);
+
+  document.getElementById(`td_${id}`).textContent = recipe.emoji;
+  document.getElementById(`ts_${id}`).textContent = 'Waiting...';
+  document.getElementById(`ca_${id}`).textContent = custEmoji;
+  document.getElementById(`cb_${id}`).textContent = '🪑';
+  sfxPop();
+}
+
+function clickTable(id) {
+  if (!G.running) return;
+  const t   = G.tables[id];
+  const wrap = document.getElementById(`tg_${id}`);
+
+  if (t.state === 'empty')  { floatMsg('🪑 Nobody here yet!', wrap); return; }
+  if (t.state === 'eating') { floatMsg('😋 Still eating...', wrap); return; }
+
+  if (t.state === 'done') { clearTable(id, true); sfxPop(); return; }
+
+  if (t.state === 'waiting') {
+    if (G.tray.length === 0) {
+      floatMsg('🫙 Tray is empty!', wrap);
+      toast('Cook something first and load your tray!', 'warn');
+      return;
+    }
+
+    const trayKey = [...G.tray].sort().join(',');
+    const needKey = [...t.recipe.needs].sort().join(',');
+
+    if (trayKey !== needKey) {
+      floatMsg('❌ Wrong dish!', wrap);
+      toast(`Needs: ${t.recipe.needs.join(' ')} · You have: ${G.tray.join(' ')}`, 'error');
+      sfxWrong();
+      return;
+    }
+
+    // ✅ Correct!
+    const tip = t.recipe.tip;
+    G.tips += tip; G.score += tip * 10; G.served++;
+    G.tray = [];
+    renderTray();
+    updateHUD();
+    sfxServe();
+
+    t.state = 'eating';
+    const top = document.getElementById(`tt_${id}`);
+    top.className = 'table-top happy';
+    top.querySelectorAll('.speech-bubble').forEach(b => b.remove());
+
+    const hb = document.createElement('div');
+    hb.className = 'speech-bubble green';
+    hb.innerHTML = `😊 Yummy! +$${tip}`;
+    top.appendChild(hb);
+
+    document.getElementById(`ts_${id}`).textContent = 'Eating 😋';
+    floatMsg(`✅ +${tip*10}pts  💰$${tip}`, wrap);
+
+    const eatTimer = setTimeout(() => {
+      t.state = 'done';
+      const top2 = document.getElementById(`tt_${id}`);
+      if (!top2) return;
+      top2.querySelectorAll('.speech-bubble').forEach(b => b.remove());
+      const db = document.createElement('div');
+      db.className = 'speech-bubble green';
+      db.innerHTML = `👋 Tap to clear`;
+      top2.appendChild(db);
+      document.getElementById(`ts_${id}`).textContent = 'Done — tap!';
+    }, 5000 + Math.random()*3000);
+    G.spawnTimers.push(eatTimer);
+  }
+}
+
+function clearTable(id, spawnNew) {
+  const t = G.tables[id];
+  if (!t) return;
+  t.state='empty'; t.recipe=null; t.customer=null;
+
+  const top = document.getElementById(`tt_${id}`);
+  if (top) { top.className='table-top'; top.querySelectorAll('.speech-bubble').forEach(b=>b.remove()); }
+  ['td','ts','ca','cb'].forEach(pfx => {
+    const el = document.getElementById(`${pfx}_${id}`);
+    if (el) el.textContent = pfx==='ts' ? 'Empty' : '';
+  });
+
+  if (spawnNew) {
+    const tid = setTimeout(() => seatCustomer(id), 6000 + Math.random()*6000);
+    G.spawnTimers.push(tid);
+  }
+}
+
+// ══════════════════════════════════════════
+//  INGREDIENT SELECTION
+// ══════════════════════════════════════════
+function selectIng(emoji) {
+  G.selectedIng = emoji;
+  document.querySelectorAll('.ing-btn').forEach(b => {
+    b.classList.toggle('selected', b.dataset.emoji === emoji);
+  });
+  sfxPop();
+}
+
+function deselectIng() {
+  G.selectedIng = null;
+  document.querySelectorAll('.ing-btn').forEach(b => b.classList.remove('selected'));
+}
+
+// ══════════════════════════════════════════
+//  STATIONS
+// ══════════════════════════════════════════
+function useStation(stId) {
+  const s     = G.stations[stId];
+  const stEl  = document.getElementById(`st_${stId}`);
+  const itmEl = document.getElementById(`sti_${stId}`);
+  const barEl = document.getElementById(`stb_${stId}`);
+
+  // Collect ready food
+  if (s.result && !s.cooking) {
+    G.tray.push(s.result);
+    renderTray();
+    floatMsg(`+${s.result}`, stEl);
+    sfxPop();
+    s.item=null; s.result=null; s.cooking=false;
+    stEl.className = 'station-btn';
+    itmEl.textContent = '— empty —';
+    barEl.style.width = '0%';
+    deselectIng();
+    return;
+  }
+
+  if (s.cooking) { floatMsg('⏳ Still cooking…', stEl); return; }
+
+  if (!G.selectedIng) {
+    floatMsg('👆 Select ingredient first!', stEl);
+    toast('Tap an ingredient from the kitchen panel first!', 'warn');
+    return;
+  }
+
+  const ing = INGREDIENTS.find(i => i.emoji === G.selectedIng);
+  if (!ing) return;
+
+  if (ing.station !== stId) {
+    const correctName = STATIONS.find(st => st.id === ing.station)?.name || ing.station;
+    floatMsg(`❌ Use the ${correctName}!`, stEl);
+    sfxWrong();
+    return;
+  }
+
+  // Start cooking
+  s.item=ing.emoji; s.cooking=true; s.startTime=Date.now(); s.cookTime=ing.cookTime; s.result=null;
+  stEl.className = 'station-btn cooking';
+  itmEl.textContent = `Cooking ${ing.emoji}…`;
+  barEl.style.background = 'var(--gold)';
+  barEl.style.width = '0%';
+  sfxCook();
+
+  if (s.timerId) clearTimeout(s.timerId);
+  s.timerId = setTimeout(() => {
+    s.cooking=false; s.result=ing.result;
+    stEl.className = 'station-btn ready';
+    itmEl.textContent = `${ing.result} Ready! Tap ✅`;
+    barEl.style.width = '100%';
+    barEl.style.background = 'var(--green)';
+    floatMsg(`${ing.result} done!`, stEl);
+    sfxReady();
+  }, ing.cookTime);
+
+  deselectIng();
+}
+
+// Animate cook bars
+setInterval(() => {
+  STATIONS.forEach(({ id }) => {
+    const s = G.stations[id];
+    if (s.cooking) {
+      const pct = Math.min(((Date.now()-s.startTime)/s.cookTime)*100, 100);
+      const bar = document.getElementById(`stb_${id}`);
+      if (bar) bar.style.width = pct + '%';
+    }
+  });
+}, 80);
+
+// ══════════════════════════════════════════
+//  TRAY
+// ══════════════════════════════════════════
+function renderTray() {
+  document.getElementById('trayItems').innerHTML = G.tray.map((item,i) =>
+    `<div class="tray-item" onclick="removeTrayItem(${i})">${item}</div>`
+  ).join('');
+}
+function removeTrayItem(i) { G.tray.splice(i,1); renderTray(); sfxPop(); }
+function clearTray()       { G.tray=[]; renderTray(); }
+
+// ══════════════════════════════════════════
+//  HUD
+// ══════════════════════════════════════════
+function updateHUD() {
+  document.getElementById('servedCount').textContent = G.served;
+  document.getElementById('tipsCount').textContent   = '$'+G.tips;
+  document.getElementById('scoreCount').textContent  = G.score;
+}
+
+// ══════════════════════════════════════════
+//  FEEDBACK
+// ══════════════════════════════════════════
+function floatMsg(text, anchor) {
+  const el = document.createElement('div');
+  el.className = 'float-msg';
+  el.textContent = text;
+  const rect = anchor ? anchor.getBoundingClientRect() : {left:window.innerWidth/2-50,top:window.innerHeight/2};
+  el.style.left = Math.max(4, rect.left + rect.width/2 - 50) + 'px';
+  el.style.top  = (rect.top + 10) + 'px';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1300);
+}
+
+let _toastTimer;
+function toast(msg, type='info') {
+  const el = document.getElementById('_toast');
+  el.textContent = msg;
+  el.style.borderColor = type==='error' ? 'var(--red)' : type==='warn' ? 'var(--warm)' : 'var(--teal)';
+  el.style.opacity = '1';
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => el.style.opacity='0', 3500);
+}
+
+// ══════════════════════════════════════════
+//  MODALS
+// ══════════════════════════════════════════
+function showHowTo() {
+  document.getElementById('howToOverlay').style.display = 'flex';
+}
+function closeHowTo() {
+  document.getElementById('howToOverlay').style.display = 'none';
+}
+
+// ══════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════
+buildKitchen();
+applyMobileLayout();
+
+document.getElementById('startBtn').onclick = () => {
+  // Init audio on user gesture (required by browsers)
+  initAudio();
+  document.getElementById('welcomeOverlay').style.display = 'none';
+  G.running = true;
+  buildTables();
+  updateHUD();
+  startMusic();
+  toast('🍳 Welcome to Cozy Diner! Check the tables for orders.', 'info');
+};
+</script>
+</body>
+</html>
